@@ -1363,7 +1363,23 @@ WITH restaurant_metrics AS (
 SELECT
     CORR(avg_order_total, avg_time_diff_sec) AS correlation
 FROM restaurant_metrics;
-
+--Câu 63: Lowest Revenue Generated Restaurants
+WITH restaurant_revenue AS (
+    SELECT
+        restaurant_id,
+        SUM(order_total) AS total_revenue,
+        NTILE(50) OVER (ORDER BY SUM(order_total) ASC) AS revenue_bucket
+    FROM delivery_details 
+    WHERE customer_placed_order_datetime >= '2020-05-01'
+      AND customer_placed_order_datetime < '2020-06-01'
+    GROUP BY restaurant_id
+)
+SELECT
+    restaurant_id,
+    total_revenue
+FROM restaurant_revenue
+WHERE revenue_bucket = 1
+ORDER BY total_revenue DESC
 
 
 
