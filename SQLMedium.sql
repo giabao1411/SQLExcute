@@ -2316,3 +2316,14 @@ from wfm_transactions
 where sales >= 5
 and transaction_date >='2017-01-01' and transaction_date<'2018-01-01'
 group by extract (month from transaction_date) 
+--Câu 165: Total Sales In Different Currencies
+select EXTRACT(QUARTER FROM a.sales_date) as quarter,
+SUM(a.sales_amount * r.exchange_rate) AS total_sales_usd
+from sf_exchange_rate r join sf_sales_amount a 
+on r.source_currency = a.currency and
+r.date = a.sales_date
+where r.target_currency = 'USD'
+AND a.sales_date >= '2020-01-01'
+  AND a.sales_date < '2020-07-01'
+GROUP BY EXTRACT(QUARTER FROM a.sales_date)
+ORDER BY quarter;
