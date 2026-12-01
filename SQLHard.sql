@@ -1380,7 +1380,32 @@ SELECT
 FROM restaurant_revenue
 WHERE revenue_bucket = 1
 ORDER BY total_revenue DESC
-
+--Câu 64: Most Senior & Junior Employee
+WITH ranked_employees AS (
+    SELECT
+        first_name,
+        last_name,
+        hire_date,
+        termination_date,
+        COALESCE(termination_date::date, CURRENT_DATE) - hire_date::date AS tenure_days,
+        RANK() OVER (ORDER BY hire_date ASC) AS asc_hire_rank,
+        RANK() OVER (ORDER BY hire_date DESC) AS desc_hire_rank
+    FROM uber_employees
+)
+SELECT
+    CASE
+        WHEN asc_hire_rank = 1 AND desc_hire_rank = 1 THEN 'Both'
+        WHEN asc_hire_rank = 1 THEN 'Most Senior'
+        WHEN desc_hire_rank = 1 THEN 'Most Junior'
+    END AS employee_type,
+    first_name,
+    last_name,
+    hire_date,
+    termination_date,
+    tenure_days
+FROM ranked_employees
+WHERE asc_hire_rank = 1
+   OR desc_hire_rank = 1
 
 
 
