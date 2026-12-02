@@ -818,3 +818,8 @@ WHERE t.transaction_date >= '2017-01-01'
   AND t.transaction_date < '2018-01-01'
 GROUP BY p.product_category
 ORDER BY total_sales DESC;
+--Câu 150: Employees' Without Annual Review
+select * from uber_employees e
+where NOT EXISTS (select 1
+from uber_annual_review r 
+where r.emp_id = e.id)
