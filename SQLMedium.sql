@@ -2327,3 +2327,14 @@ AND a.sales_date >= '2020-01-01'
   AND a.sales_date < '2020-07-01'
 GROUP BY EXTRACT(QUARTER FROM a.sales_date)
 ORDER BY quarter;
+--Câu 166: Employees' Years In Service
+SELECT
+    first_name,
+    last_name,
+    CASE
+        WHEN termination_date IS NULL THEN 'Yes'
+        ELSE 'No'
+    END AS is_working,
+    (COALESCE(termination_date, DATE '2021-05-01') - hire_date) / 365.0 AS years_in_service
+FROM uber_employees
+WHERE (COALESCE(termination_date, DATE '2021-05-01') - hire_date) / 365.0 > 2;
