@@ -2338,3 +2338,25 @@ SELECT
     (COALESCE(termination_date, DATE '2021-05-01') - hire_date) / 365.0 AS years_in_service
 FROM uber_employees
 WHERE (COALESCE(termination_date, DATE '2021-05-01') - hire_date) / 365.0 > 2;
+--Câu 167: Days Without Hiring/Termination
+WITH event_dates AS (
+    SELECT DISTINCT hire_date::date AS event_date
+    FROM uber_employees
+    WHERE hire_date IS NOT NULL
+
+    UNION
+
+    SELECT DISTINCT termination_date::date AS event_date
+    FROM uber_employees
+    WHERE termination_date IS NOT NULL
+),
+event_gaps AS (
+    SELECT
+        event_date,
+        LEAD(event_date) OVER (ORDER BY event_date) AS next_event_date
+    FROM event_dates
+)
+SELECT
+    MAX(next_event_date - event_date) AS longest_period_days
+FROM event_gaps
+WHERE next_event_date IS NOT NULL;
