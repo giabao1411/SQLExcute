@@ -1406,6 +1406,53 @@ SELECT
 FROM ranked_employees
 WHERE asc_hire_rank = 1
    OR desc_hire_rank = 1
+--Câu 65: Maximum Number of Employees Reached
+WITH daily_changes AS (
+   
+    SELECT 
+        hire_date::date AS event_date, 
+        1 AS delta
+    FROM uber_employees
+    WHERE hire_date IS NOT NULL
+
+    UNION ALL
+
+    SELECT 
+        termination_date::date AS event_date, 
+        -1 AS delta
+    FROM uber_employees
+    WHERE termination_date IS NOT NULL
+),
+daily_headcount AS (
+   
+    SELECT
+        event_date,
+        SUM(SUM(delta)) OVER (ORDER BY event_date ASC) AS active_employees
+    FROM daily_changes
+    GROUP BY event_date
+),
+employee_timeline AS (
+
+    SELECT
+        e.id,
+        d.event_date,
+        d.active_employees,
+        ROW_NUMBER() OVER (
+            PARTITION BY e.id 
+            ORDER BY d.active_employees DESC, d.event_date ASC
+        ) AS rn
+    FROM uber_employees AS e
+    JOIN daily_headcount AS d
+        ON d.event_date >= e.hire_date::date
+       AND d.event_date < COALESCE(e.termination_date::date, CURRENT_DATE)
+)
+SELECT
+    id,
+    active_employees AS max_employees,
+    event_date AS first_date_reached
+FROM employee_timeline
+WHERE rn = 1
+ORDER BY id;
 
 
 
