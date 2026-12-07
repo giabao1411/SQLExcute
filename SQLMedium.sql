@@ -2378,3 +2378,13 @@ FROM uber_orders
 WHERE status_of_order = 'Completed'
 GROUP BY EXTRACT(MONTH FROM order_date)
 ORDER BY month;
+--Câu 169: Percentage Of Revenue Loss
+SELECT
+    service_name,
+    COALESCE(
+        SUM(CASE WHEN status_of_order <> 'Completed' THEN monetary_value ELSE 0 END) * 100.0
+        / NULLIF(SUM(monetary_value), 0),
+        0
+    ) AS percentage_of_revenue_loss
+FROM uber_orders
+GROUP BY service_name;
