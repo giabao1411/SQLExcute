@@ -823,3 +823,9 @@ select * from uber_employees e
 where NOT EXISTS (select 1
 from uber_annual_review r 
 where r.emp_id = e.id)
+--Câu 151: Total Order Per Status Per Service
+select service_name, 
+status_of_order,
+SUM(monetary_value) as total_order
+from uber_orders
+group by service_name , status_of_order
