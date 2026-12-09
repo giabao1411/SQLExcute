@@ -2388,3 +2388,19 @@ SELECT
     ) AS percentage_of_revenue_loss
 FROM uber_orders
 GROUP BY service_name;
+--Câu 170: Daily Active Users
+WITH daily_users AS (
+    SELECT
+        account_id,
+        CAST(record_date AS DATE) AS activity_date,
+        COUNT(DISTINCT user_id) AS dau
+    FROM sf_events
+    WHERE record_date >= '2021-01-01'
+      AND record_date < '2021-02-01'
+    GROUP BY account_id, CAST(record_date AS DATE)
+)
+SELECT
+    account_id,
+    AVG(dau::NUMERIC) AS avg_dau
+FROM daily_users
+GROUP BY account_id;
