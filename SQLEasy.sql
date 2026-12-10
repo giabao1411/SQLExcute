@@ -829,3 +829,18 @@ status_of_order,
 SUM(monetary_value) as total_order
 from uber_orders
 group by service_name , status_of_order
+--Câu 152: Monthly Active Users
+select account_id , COUNT(DISTINCT user_id) as user  from sf_events
+where record_date >='2021-01-01' and record_date <'2021-02-01'
+group by account_id 
+--Câu 153: User Growth Rate
+with monthly_mau as (select account_id ,
+COUNT(DISTINCT CASE WHEN record_date >= '2020-12-01' and record_date <'2021-01-01' then user_id end) as total_user_dec,
+COUNT(DISTINCT CASE WHEN record_date >='2021-01-01' and record_date <'2021-02-01' then user_id end)
+as total_user_jan
+from sf_events
+where record_date >= '2020-12-01' and record_date <'2021-02-01'
+group by account_id)
+select account_id ,
+(total_user_jan-total_user_dec )*1.0/NULLIF(total_user_dec,0) as growth_rate
+from monthly_mau
