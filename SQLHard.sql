@@ -1453,7 +1453,54 @@ SELECT
 FROM employee_timeline
 WHERE rn = 1
 ORDER BY id;
-
+--Câu 66: Retention Rate
+with max_activity as (select user_id, MAX(record_date) as max_date
+from sf_events
+group by user_id)
+, dec_2020 as(
+select distinct account_id ,
+user_id
+from sf_events 
+WHERE record_date >= '2020-12-01'
+      AND record_date < '2021-01-01'
+),
+jan_2021 as (SELECT DISTINCT
+        account_id,
+        user_id
+    FROM sf_events
+    WHERE record_date >= '2021-01-01'
+      AND record_date < '2021-02-01')
+      , 
+dec_retention AS (
+    SELECT
+        d.account_id,
+        COUNT(CASE WHEN m.max_date >= '2021-01-01' THEN 1 END)::NUMERIC
+            / NULLIF(COUNT(*), 0) AS ret_dec
+    FROM dec_2020 d
+    JOIN max_activity m ON d.user_id = m.user_id
+    GROUP BY d.account_id
+),
+jan_retention AS (
+    SELECT
+        j.account_id,
+        COUNT(CASE WHEN m.max_date >= '2021-02-01' THEN 1 END)::NUMERIC
+            / NULLIF(COUNT(*), 0) AS ret_jan
+    FROM jan_2021 j
+    JOIN max_activity m ON j.user_id = m.user_id
+    GROUP BY j.account_id
+),
+all_accounts AS (
+    SELECT account_id FROM dec_2020
+    UNION
+    SELECT account_id FROM jan_2021
+)
+SELECT
+    a.account_id,
+    COALESCE(j.ret_jan / NULLIF(d.ret_dec, 0), 0) AS retention_ratio
+FROM all_accounts a
+LEFT JOIN dec_retention d ON a.account_id = d.account_id
+LEFT JOIN jan_retention j ON a.account_id = j.account_id
+ORDER BY a.account_id
 
 
 
