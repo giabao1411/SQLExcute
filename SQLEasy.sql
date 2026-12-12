@@ -844,3 +844,6 @@ group by account_id)
 select account_id ,
 (total_user_jan-total_user_dec )*1.0/NULLIF(total_user_dec,0) as growth_rate
 from monthly_mau
+--Câu 154: Abigail Breslin Nominations
+select COUNT(distinct movie)  from oscar_nominees
+where nominee = 'Abigail Breslin'
