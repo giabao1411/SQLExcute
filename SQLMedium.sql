@@ -2404,3 +2404,13 @@ SELECT
     AVG(dau::NUMERIC) AS avg_dau
 FROM daily_users
 GROUP BY account_id;
+--Câu 171: New Products
+with total_product_2019_2020 as (select company_name ,
+COUNT(DISTINCT CASE WHEN  year = 2019 then product_name end) as total_2019 ,
+COUNT(DISTINCT CASE WHEN year =2020 then product_name end) as total_2020
+from car_launches
+WHERE year IN (2019, 2020)
+group by company_name )
+select company_name ,
+total_2020-total_2019 as net_difference
+from total_product_2019_2020
