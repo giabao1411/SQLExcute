@@ -1501,6 +1501,13 @@ FROM all_accounts a
 LEFT JOIN dec_retention d ON a.account_id = d.account_id
 LEFT JOIN jan_retention j ON a.account_id = j.account_id
 ORDER BY a.account_id
+--Câu 67: Revenue Over Time
+with cte as (select  LEFT(created_at::text,7) as time_purchase,SUM(purchase_amt) total_amt_month from amazon_purchases
+where purchase_amt > 0
+group by time_purchase)
+select time_purchase,
+AVG(total_amt_month) over(order by time_purchase ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) as rolling_3rd_month
+from cte
 
 
 
