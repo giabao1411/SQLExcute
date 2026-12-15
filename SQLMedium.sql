@@ -2414,3 +2414,8 @@ group by company_name )
 select company_name ,
 total_2020-total_2019 as net_difference
 from total_product_2019_2020
+--Câu 172: Aroma-based Winery Search
+SELECT DISTINCT winery
+FROM winemag_p1
+WHERE description ~* '\y(plum|cherry|rose|hazelnut)\y'
+  AND winery IS NOT NULL
