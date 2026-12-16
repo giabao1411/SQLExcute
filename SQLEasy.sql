@@ -847,3 +847,13 @@ from monthly_mau
 --Câu 154: Abigail Breslin Nominations
 select COUNT(distinct movie)  from oscar_nominees
 where nominee = 'Abigail Breslin'
+--Câu 155: Salaries Differences
+SELECT 
+    ABS(
+        COALESCE(MAX(CASE WHEN d.department = 'marketing' THEN e.salary END),0) - 
+        COALESCE(MAX(CASE WHEN d.department = 'engineering' THEN e.salary END),0)
+    ) AS salary_difference
+FROM db_employee e
+JOIN db_dept d 
+    ON e.department_id = d.id
+WHERE d.department IN ('marketing', 'engineering')
