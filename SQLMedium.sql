@@ -2419,3 +2419,9 @@ SELECT DISTINCT winery
 FROM winemag_p1
 WHERE description ~* '\y(plum|cherry|rose|hazelnut)\y'
   AND winery IS NOT NULL
+--Câu 173: Activity Rank
+select from_user, COUNT(*) as total_emails,
+ROW_NUMBER() over(order by COUNT(*) desc , from_user asc) as activity_rank
+from google_gmail_emails
+group by from_user
+order by activity_rank ASC
