@@ -857,3 +857,8 @@ FROM db_employee e
 JOIN db_dept d 
     ON e.department_id = d.id
 WHERE d.department IN ('marketing', 'engineering')
+--Câu 156: Mobile Share Events by App
+select app , COUNT(*) as count_share from app_events
+where platform = 'Mobile'
+and event_type ='share'
+group by app
