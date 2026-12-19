@@ -2425,3 +2425,37 @@ ROW_NUMBER() over(order by COUNT(*) desc , from_user asc) as activity_rank
 from google_gmail_emails
 group by from_user
 order by activity_rank ASC
+--Câu 174: Monthly Active Users and Month-over-Month Change
+WITH monthly_mau AS (
+    SELECT
+        app,
+        DATE_TRUNC('month', event_date)::date AS month_start,
+        COUNT(DISTINCT user_id) AS mau
+    FROM app_events
+    WHERE user_id IS NOT NULL
+      AND app IS NOT NULL
+      AND event_date IS NOT NULL
+    GROUP BY app, DATE_TRUNC('month', event_date)::date
+),
+lagged AS (
+    SELECT
+        app,
+        month_start,
+        mau,
+        LAG(mau) OVER (PARTITION BY app ORDER BY month_start) AS prev_mau,
+        LAG(month_start) OVER (PARTITION BY app ORDER BY month_start) AS prev_month
+    FROM monthly_mau
+)
+SELECT
+    app,
+    TO_CHAR(month_start, 'YYYY-MM') AS month,
+    ROUND(
+        CASE
+            WHEN prev_mau = 0 THEN NULL
+            ELSE ((mau - prev_mau)::numeric * 100.0) / prev_mau
+        END,
+        1
+    ) AS mom_pct_change
+FROM lagged
+WHERE prev_month = (month_start - INTERVAL '1 month')::date
+ORDER BY app, month_start
