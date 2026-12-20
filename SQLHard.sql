@@ -1508,6 +1508,20 @@ group by time_purchase)
 select time_purchase,
 AVG(total_amt_month) over(order by time_purchase ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) as rolling_3rd_month
 from cte
-
+--Câu 68: Player with Longest Streak
+with gap_lose as (select player_id,match_date,match_result,
+SUM(CASE WHEN match_result='L' then 1 else 0 end ) over(partition by player_id order by match_date) as sum_lose
+from players_results)
+, grp_island_w_streak as (
+select player_id , 
+sum_lose,
+COUNT(*) as win_streak,
+DENSE_RANK() over(order by COUNT(*) desc) as rnk
+from gap_lose
+where match_result = 'W'
+group by player_id , sum_lose
+)
+select player_id , win_streak from grp_island_w_streak
+where rnk = 1
 
 
