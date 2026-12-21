@@ -2459,3 +2459,15 @@ SELECT
 FROM lagged
 WHERE prev_month = (month_start - INTERVAL '1 month')::date
 ORDER BY app, month_start
+--Câu 175: Highest Cost Orders
+with cte as (select c.first_name,
+SUM(o.total_order_cost) as total_cost_day,
+o.order_date,
+RANK() over(order by SUM(o.total_order_cost) desc) as rnk
+from customers c join orders o on c.id= o.cust_id
+where o.order_date >='2019-02-01' and o.order_date <='2019-05-01'
+group by c.first_name , o.order_date)
+select first_name, total_cost_day,
+order_date
+from cte 
+where rnk =1
