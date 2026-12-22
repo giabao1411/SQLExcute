@@ -862,3 +862,10 @@ select app , COUNT(*) as count_share from app_events
 where platform = 'Mobile'
 and event_type ='share'
 group by app
+--Câu 156: Number of Comments Per User in 30 days before 2020-02-10
+select user_id,
+    SUM(number_of_comments) AS total_comments 
+    from fb_comments_count
+where created_at between ('2020-02-10'::date - interval '30 days') and '2020-02-10'
+group by user_id 
+having sum(number_of_comments) >0
