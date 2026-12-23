@@ -2471,3 +2471,13 @@ select first_name, total_cost_day,
 order_date
 from cte 
 where rnk =1
+--Câu 176: Premium vs Freemium
+select df.date ,
+SUM(CASE WHEN ad.paying_customer ='yes' then downloads else 0 end) as paying_downloads,
+SUM(CASE WHEN ad.paying_customer = 'no' then downloads else 0 end) as non_paying_downloads
+from ms_download_facts df join ms_user_dimension ud on df.user_id = ud.user_id 
+join ms_acc_dimension ad on ud.acc_id = ad.acc_id
+group by df.date
+having  SUM(CASE WHEN ad.paying_customer ='yes' then downloads else 0 end) < 
+        SUM(CASE WHEN ad.paying_customer = 'no' then downloads else 0 end)
+order by df.date 
