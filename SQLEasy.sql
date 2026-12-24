@@ -869,3 +869,7 @@ select user_id,
 where created_at between ('2020-02-10'::date - interval '30 days') and '2020-02-10'
 group by user_id 
 having sum(number_of_comments) >0
+--Câu 157: Captain Base Pay
+select employeename, basepay from sf_public_salaries
+WHERE jobtitle ILIKE '%police%'
+  AND jobtitle ILIKE '%captain%'
