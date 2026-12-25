@@ -873,3 +873,6 @@ having sum(number_of_comments) >0
 select employeename, basepay from sf_public_salaries
 WHERE jobtitle ILIKE '%police%'
   AND jobtitle ILIKE '%captain%'
+--Câu 158: Submission Types
+select user_id from loans
+where type in ('Refinance','InSchool')
