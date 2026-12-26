@@ -2481,3 +2481,17 @@ group by df.date
 having  SUM(CASE WHEN ad.paying_customer ='yes' then downloads else 0 end) < 
         SUM(CASE WHEN ad.paying_customer = 'no' then downloads else 0 end)
 order by df.date 
+--Câu 177: Recommendation System
+SELECT DISTINCT
+    uf.user_id,
+    up_friend.page_id
+FROM users_friends AS uf
+JOIN users_pages AS up_friend
+    ON uf.friend_id = up_friend.user_id
+    WHERE NOT EXISTS (
+    SELECT 1
+    FROM users_pages AS up_self
+    WHERE up_self.user_id = uf.user_id
+      AND up_self.page_id = up_friend.page_id
+)
+ORDER BY uf.user_id, up_friend.page_id
