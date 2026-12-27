@@ -1523,5 +1523,15 @@ group by player_id , sum_lose
 )
 select player_id , win_streak from grp_island_w_streak
 where rnk = 1
-
+--Câu 69: Actor Rating Difference Analysis
+with cte as (select *, 
+RANK() over(partition by actor_name order by release_date desc) as rnk_date 
+from actor_rating_shift)
+,cte2 as (select actor_name , AVG(film_rating) as lastest_rating from cte where rnk_date=1 group by actor_name)
+,cte3 as (select actor_name , avg(film_rating) avg_rating from cte where rnk_date !=1 group by actor_name)
+select cte2.actor_name,
+cte2.lastest_rating ,
+cte3.avg_rating,
+cte2.lastest_rating - cte3.avg_rating as rating_difference
+from cte2 join cte3 on cte2.actor_name = cte3.actor_name
 
