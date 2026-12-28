@@ -876,3 +876,8 @@ WHERE jobtitle ILIKE '%police%'
 --Câu 158: Submission Types
 select user_id from loans
 where type in ('Refinance','InSchool')
+--Câu 159: Bikes Last Used
+select bike_number, MAX(end_time) as last_used
+from dc_bikeshare_q1_2012
+group by bike_number
+order by last_used desc
