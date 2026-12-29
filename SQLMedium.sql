@@ -2495,3 +2495,9 @@ JOIN users_pages AS up_friend
       AND up_self.page_id = up_friend.page_id
 )
 ORDER BY uf.user_id, up_friend.page_id
+--Câu 178: Cities With The Most Expensive Homes
+select city 
+from zillow_transactions
+group by city
+having avg(mkt_price) > (select avg(mkt_price) from zillow_transactions)
+order by city 
