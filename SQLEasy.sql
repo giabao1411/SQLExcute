@@ -881,3 +881,6 @@ select bike_number, MAX(end_time) as last_used
 from dc_bikeshare_q1_2012
 group by bike_number
 order by last_used desc
+--Câu 160: Email Preference Missing
+select * from library_usage
+where circulation_active_year = 2016 and notice_preference_definition = 'email' and provided_email_address = false
