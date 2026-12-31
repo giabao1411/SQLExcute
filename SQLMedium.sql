@@ -2501,3 +2501,30 @@ from zillow_transactions
 group by city
 having avg(mkt_price) > (select avg(mkt_price) from zillow_transactions)
 order by city 
+--Câu 179: Purchase Distribution by Quantity and Price
+WITH bucketed AS (
+    SELECT
+        quantity,
+        (FLOOR(price::numeric / 100) * 100)::int AS price_floor
+    FROM marketing_campaign
+    WHERE quantity IS NOT NULL
+      AND price IS NOT NULL
+),
+counted AS (
+    SELECT
+        quantity,
+        price_floor,
+        COUNT(*) AS purchase_count
+    FROM bucketed
+    GROUP BY quantity, price_floor
+)
+SELECT
+    quantity,
+    CONCAT(price_floor, ' to ', price_floor + 99) AS price_range,
+    purchase_count,
+    ROUND(
+        (purchase_count::numeric / SUM(purchase_count) OVER ()) * 100,
+        2
+    ) AS share_pct
+FROM counted
+ORDER BY quantity, price_floor;
