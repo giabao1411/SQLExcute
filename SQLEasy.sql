@@ -884,3 +884,5 @@ order by last_used desc
 --Câu 160: Email Preference Missing
 select * from library_usage
 where circulation_active_year = 2016 and notice_preference_definition = 'email' and provided_email_address = false
+--Câu 161: Customer Details
+select first_name,last_name,city,order_details from customers c left join orders o on c.id = o.cust_id
