@@ -2528,3 +2528,51 @@ SELECT
     ) AS share_pct
 FROM counted
 ORDER BY quantity, price_floor;
+--Câu 180: Monthly Returning Users
+WITH monthly_users AS (
+    SELECT DISTINCT
+        user_id,
+        DATE_TRUNC('month', event_date)::date AS month_start
+    FROM app_events
+    WHERE user_id IS NOT NULL
+      AND event_date IS NOT NULL
+),
+monthly_agg AS (
+    SELECT
+        month_start,
+        COUNT(*) AS active_users
+    FROM monthly_users
+    GROUP BY month_start
+),
+returning_by_month AS (
+    SELECT
+        curr.month_start,
+        COUNT(*) AS returning_users
+    FROM monthly_users curr
+    INNER JOIN monthly_users prev
+        ON curr.user_id = prev.user_id
+       AND prev.month_start = (curr.month_start - INTERVAL '1 month')::date
+    GROUP BY curr.month_start
+),
+with_prev_month AS (
+    SELECT
+        m.month_start,
+        m.active_users,
+        COALESCE(r.returning_users, 0) AS returning_users,
+        LAG(m.active_users) OVER (ORDER BY m.month_start) AS prev_active_users,
+        LAG(m.month_start) OVER (ORDER BY m.month_start) AS prev_month_start
+    FROM monthly_agg m
+    LEFT JOIN returning_by_month r
+        ON m.month_start = r.month_start
+)
+SELECT
+    TO_CHAR(month_start, 'YYYY-MM') AS month,
+    active_users,
+    returning_users,
+    ROUND(
+        (returning_users::numeric / NULLIF(prev_active_users, 0)) * 100,
+        1
+    ) AS retention_rate
+FROM with_prev_month
+WHERE prev_month_start = (month_start - INTERVAL '1 month')::date
+ORDER BY month;
